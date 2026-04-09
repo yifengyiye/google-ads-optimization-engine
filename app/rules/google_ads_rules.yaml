@@ -1,0 +1,641 @@
+# Google Ads 优化规则配置文件
+# 基于 google_ads_optimization.md 的60+条优化策略
+
+# Sales 销售类规则
+- id: sales_001
+  name: search_roas_decline_optimize
+  enabled: true
+  level: campaign
+  campaign_type: SEARCH
+  objective: SALES
+  category: conversion
+  severity: medium
+  action_type: OPTIMIZE
+  conditions:
+    - field: roas
+      operator: lt
+      value_ref: target_roas
+      multiplier: 0.8
+    - field: spend
+      operator: gte
+      value: 100
+    - field: sample_size_ok
+      operator: eq
+      value: true
+  recommendation: "Search 转化 ROAS 下降，检查关键词、广告、着陆页一致性，调整智能出价（Target ROAS），并补充高 AOV 的关键词。"
+  rationale: "ROAS 低于目标的 80%，说明当前投放策略需要优化。"
+  priority_score: 85
+  tags: ["sales", "search", "roas", "optimize"]
+
+- id: sales_002
+  name: shopping_roi_low_optimize_feed
+  enabled: true
+  level: campaign
+  campaign_type: SHOPPING
+  objective: SALES
+  category: conversion
+  severity: medium
+  action_type: OPTIMIZE
+  conditions:
+    - field: roas
+      operator: lt
+      value: 2.0
+    - field: spend
+      operator: gte
+      value: 100
+  recommendation: "Shopping 的 ROI 低，优化 Merchant Feed（标题、价格、促销标签）、启用自定义标签并对高利润商品提升出价。"
+  rationale: "Feed 质量直接影响 Shopping 广告效果。"
+  priority_score: 80
+  tags: ["sales", "shopping", "roas", "feed", "optimize"]
+
+- id: sales_003
+  name: checkout_conversion_low_fix_checkout
+  enabled: true
+  level: campaign
+  category: conversion
+  severity: high
+  action_type: FIX_CHECKOUT
+  conditions:
+    - field: checkout_rate
+      operator: lt
+      value: 0.3
+    - field: add_to_carts
+      operator: gte
+      value: 10
+  recommendation: "Checkout 转化率低，简化结账流程、明确运费/税费、提前展示信任标识、用 GA4 分析卡顿点。"
+  rationale: "结账环节流失率高，需要优化用户体验。"
+  priority_score: 90
+  tags: ["sales", "checkout", "conversion", "fix"]
+
+- id: sales_004
+  name: add_to_cart_high_purchase_low_fix_checkout
+  enabled: true
+  level: campaign
+  category: conversion
+  severity: medium
+  action_type: FIX_CHECKOUT
+  conditions:
+    - field: add_to_cart_rate
+      operator: gte
+      value: 0.1
+    - field: purchase_rate
+      operator: lt
+      value: 0.2
+    - field: add_to_carts
+      operator: gte
+      value: 20
+  recommendation: "Add-to-cart 高但下单低，检查购物车/优惠码问题，添加再次触达邮件/再营销，突出付款体验。"
+  rationale: "用户加购后未完成购买，可能存在结账障碍。"
+  priority_score: 85
+  tags: ["sales", "cart", "checkout", "fix"]
+
+- id: sales_005
+  name: cpa_exceeds_target_pause
+  enabled: true
+  level: ad_group
+  category: cost
+  severity: high
+  action_type: PAUSE
+  conditions:
+    - field: cpa
+      operator: gt
+      value_ref: target_cpa
+      multiplier: 1.5
+    - field: conversions
+      operator: gte
+      value: 3
+    - field: sample_size_ok
+      operator: eq
+      value: true
+  recommendation: "CPA 超标 50% 以上，逐步下调出价或使用自动规则，拆分高价值与低价值关键词，重点保留可控流量。"
+  rationale: "成本失控需要及时止损。"
+  priority_score: 100
+  tags: ["sales", "cpa", "cost", "pause", "high_priority"]
+
+- id: sales_006
+  name: broad_match_difficulty_optimize
+  enabled: true
+  level: ad_group
+  campaign_type: SEARCH
+  objective: SALES
+  category: quality
+  severity: medium
+  action_type: OPTIMIZE
+  conditions:
+    - field: match_type
+      operator: eq
+      value: BROAD
+    - field: roas
+      operator: lt
+      value: 1.5
+    - field: spend
+      operator: gte
+      value: 200
+  recommendation: "Broad match 实现难度大，使用 Smart Bidding + 高质量 feed，将高 ROI 关键字保存在独立 campaign。"
+  rationale: "广泛匹配需要更好的优化策略才能获得好的效果。"
+  priority_score: 75
+  tags: ["sales", "search", "broad_match", "optimize"]
+
+- id: sales_007
+  name: new_product_no_history_observe
+  enabled: true
+  level: ad_group
+  campaign_type: SHOPPING
+  objective: SALES
+  category: scale
+  severity: low
+  action_type: OBSERVE
+  conditions:
+    - field: days_running
+      operator: lt
+      value: 7
+    - field: conversions
+      operator: eq
+      value: 0
+    - field: impressions
+      operator: gte
+      value: 500
+  recommendation: "新产品无历史，启用 Performance Max + asset group，增加描述与视频素材，同时设定 Target ROAS 适中。"
+  rationale: "新产品需要观察期来积累数据。"
+  priority_score: 60
+  tags: ["sales", "shopping", "new_product", "observe"]
+
+- id: sales_008
+  name: pmax_performance_poor_check_assets
+  enabled: true
+  level: campaign
+  campaign_type: PERFORMANCE_MAX
+  objective: SALES
+  category: creative
+  severity: high
+  action_type: OPTIMIZE
+  conditions:
+    - field: conversions
+      operator: lt
+      value: 1
+    - field: spend
+      operator: gte
+      value: 200
+    - field: days_running
+      operator: gte
+      value: 7
+  recommendation: "Performance Max 效果差，检查 conversion action 设置、排除不良资产、补充高质量图片与视频素材。"
+  rationale: "PMax 需要足够的素材资源组才能发挥效果。"
+  priority_score: 90
+  tags: ["sales", "pmax", "creative", "conversion", "optimize"]
+
+- id: sales_009
+  name: high_roas_keyword_bid_increase
+  enabled: true
+  level: keyword
+  campaign_type: SEARCH
+  objective: SALES
+  category: scale
+  severity: low
+  action_type: SCALE
+  conditions:
+    - field: roas
+      operator: gte
+      value: 4.0
+    - field: cpc
+      operator: lt
+      value: 3.0
+    - field: conversions
+      operator: gte
+      value: 5
+  recommendation: "高收益关键词出价不足，删除 budget cap 后提高 bids，并用关键词分层确保曝光优质流量。"
+  rationale: "高效关键词应获得更多预算支持。"
+  priority_score: 65
+  tags: ["sales", "search", "keyword", "scale"]
+
+- id: sales_010
+  name: shopping_feed_disapproval_fix
+  enabled: true
+  level: campaign
+  campaign_type: SHOPPING
+  objective: SALES
+  category: data
+  severity: high
+  action_type: FIX_FEED
+  conditions:
+    - field: feed_approval_rate
+      operator: lt
+      value: 0.9
+  recommendation: "Shopping Feed 拒登，修复政策问题（图片、GTIN），启用自动化商品更新。"
+  rationale: "Feed 质量问题会影响广告投放。"
+  priority_score: 95
+  tags: ["sales", "shopping", "feed", "fix"]
+
+# Leads 线索类规则
+- id: leads_001
+  name: lead_form_completion_low_optimize
+  enabled: true
+  level: campaign
+  objective: LEADS
+  category: conversion
+  severity: medium
+  action_type: OPTIMIZE
+  conditions:
+    - field: form_submit_rate
+      operator: lt
+      value: 0.3
+    - field: form_start
+      operator: gte
+      value: 10
+  recommendation: "Lead form 完成率低，缩短表单字段、启用自动填充、加入表单扩展并锁定优质流量时段。"
+  rationale: "表单过长或复杂会导致用户中途放弃。"
+  priority_score: 75
+  tags: ["leads", "form", "conversion", "optimize"]
+
+- id: leads_002
+  name: cpl_too_high_optimize
+  enabled: true
+  level: campaign
+  objective: LEADS
+  category: cost
+  severity: medium
+  action_type: OPTIMIZE
+  conditions:
+    - field: cpa
+      operator: gt
+      value_ref: target_cpa
+      multiplier: 1.3
+    - field: leads
+      operator: gte
+      value: 10
+  recommendation: "CPL 过高，使用 Custom Intent + Remarketing，限定高意向受众，配合高转化创意。"
+  rationale: "线索成本过高需要优化受众定向。"
+  priority_score: 80
+  tags: ["leads", "cpl", "cost", "optimize"]
+
+- id: leads_003
+  name: message_ad_conversion_low_optimize
+  enabled: true
+  level: campaign
+  objective: LEADS
+  category: conversion
+  severity: medium
+  action_type: OPTIMIZE
+  conditions:
+    - field: interactions
+      operator: gte
+      value: 10
+    - field: leads
+      operator: lt
+      value: 1
+  recommendation: "Message 广告转化少，优化消息扩展内容并提前配置回复模板，配合 CRM 加快跟进。"
+  rationale: "消息互动未有效转化为线索。"
+  priority_score: 70
+  tags: ["leads", "message", "conversion", "optimize"]
+
+- id: leads_004
+  name: form_validation_failure_high_fix
+  enabled: true
+  level: campaign
+  objective: LEADS
+  category: conversion
+  severity: medium
+  action_type: FIX_FORM
+  conditions:
+    - field: validation_failure_rate
+      operator: gt
+      value: 0.2
+    - field: form_start
+      operator: gte
+      value: 20
+  recommendation: "表单验证失败多，增加实时校验提示、降低验证码复杂度、提示支持渠道。"
+  rationale: "表单验证问题导致用户无法提交。"
+  priority_score: 75
+  tags: ["leads", "form", "validation", "fix"]
+
+- id: leads_005
+  name: lead_quality_low_optimize
+  enabled: true
+  level: campaign
+  objective: LEADS
+  category: quality
+  severity: medium
+  action_type: OPTIMIZE
+  conditions:
+    - field: qualified_lead_rate
+      operator: lt
+      value: 0.3
+    - field: leads
+      operator: gte
+      value: 20
+  recommendation: "线索质量低，设定线索评分、排除低评分来源，并在 Google Ads 中使用 lead form scoring。"
+  rationale: "低质量线索浪费销售资源。"
+  priority_score: 85
+  tags: ["leads", "quality", "optimize"]
+
+# Traffic 流量类规则
+- id: traffic_001
+  name: ctr_too_low_pause
+  enabled: true
+  level: ad_group
+  category: click
+  severity: high
+  action_type: PAUSE
+  conditions:
+    - field: ctr
+      operator: lt
+      value: 0.01
+    - field: impressions
+      operator: gte
+      value: 1000
+    - field: sample_size_ok
+      operator: eq
+      value: true
+  recommendation: "CTR 低于 1%，且样本量足够，建议暂停该广告组，检查关键词与广告文案的相关性。"
+  rationale: "点击层明显偏弱，说明创意吸引力不足或关键词匹配度过低。"
+  priority_score: 95
+  tags: ["traffic", "ctr", "pause", "cold_traffic"]
+
+- id: traffic_002
+  name: budget_saturated_impression_share_low
+  enabled: true
+  level: campaign
+  category: scale
+  severity: medium
+  action_type: SCALE
+  conditions:
+    - field: is_budget_limited
+      operator: eq
+      value: true
+    - field: impression_share
+      operator: lt
+      value: 0.5
+    - field: roas
+      operator: gte
+      value: 2.0
+  recommendation: "Budget 已饱和 impression share 低，提升 budget，下调 bids，分时段投放确保关键时间段不缺量。"
+  rationale: "预算限制导致无法获得足够曝光。"
+  priority_score: 70
+  tags: ["traffic", "budget", "scale"]
+
+- id: traffic_003
+  name: link_ctr_low_optimize
+  enabled: true
+  level: ad
+  category: click
+  severity: medium
+  action_type: OPTIMIZE
+  conditions:
+    - field: link_ctr
+      operator: lt
+      value: 0.02
+    - field: impressions
+      operator: gte
+      value: 500
+  recommendation: "Link CTR 低，强化 CTA、增加 Countdown、突出独特卖点。"
+  rationale: "链接吸引力不足。"
+  priority_score: 65
+  tags: ["traffic", "link", "ctr", "optimize"]
+
+- id: traffic_004
+  name: search_keyword_no_clicks_add_negative
+  enabled: true
+  level: keyword
+  campaign_type: SEARCH
+  category: quality
+  severity: medium
+  action_type: OPTIMIZE_KEYWORDS
+  conditions:
+    - field: impressions
+      operator: gte
+      value: 1000
+    - field: clicks
+      operator: lt
+      value: 5
+  recommendation: "Search 关键词 impressions 多无点击，优化 match type、加入否定词，继续使用 long-tail keywords。"
+  rationale: "关键词相关性差，导致无人点击。"
+  priority_score: 80
+  tags: ["traffic", "search", "keyword", "negative"]
+
+- id: traffic_005
+  name: display_high_impression_low_engagement
+  enabled: true
+  level: ad
+  campaign_type: DISPLAY
+  category: engagement
+  severity: medium
+  action_type: OPTIMIZE
+  conditions:
+    - field: impressions
+      operator: gte
+      value: 5000
+    - field: interactions
+      operator: lt
+      value: 50
+  recommendation: "Display impressions 高但互动少，更换创意、增加动效/视频，开启自动 placements 只留高效媒体。"
+  rationale: "展示广告互动率低。"
+  priority_score: 65
+  tags: ["traffic", "display", "engagement", "optimize"]
+
+# Awareness 认知类规则
+- id: awareness_001
+  name: reach_insufficient_expand_audience
+  enabled: true
+  level: campaign
+  objective: AWARENESS
+  category: scale
+  severity: medium
+  action_type: EXPAND_AUDIENCE
+  conditions:
+    - field: reach
+      operator: lt
+      value: 10000
+    - field: impressions
+      operator: gte
+      value: 50000
+  recommendation: "Reach 不足，启用 Brand awareness 与 Reach 目标，扩大 Similar & Affinity 受众，控制频次在 2-3。"
+  rationale: "品牌曝光覆盖不足。"
+  priority_score: 60
+  tags: ["awareness", "reach", "audience", "expand"]
+
+- id: awareness_002
+  name: brand_lift_low_optimize
+  enabled: true
+  level: campaign
+  objective: AWARENESS
+  category: engagement
+  severity: medium
+  action_type: OPTIMIZE
+  conditions:
+    - field: brand_lift
+      operator: lt
+      value: 0.1
+    - field: impressions
+      operator: gte
+      value: 100000
+  recommendation: "Brand lift 低，投放高频 Display/Video，嵌入品牌元素并用 Brand Lift 量测。"
+  rationale: "品牌提升效果不佳。"
+  priority_score: 70
+  tags: ["awareness", "brand", "optimize"]
+
+# Consideration 考虑类规则
+- id: consideration_001
+  name: video_watch_rate_low_optimize
+  enabled: true
+  level: ad
+  campaign_type: VIDEO
+  objective: CONSIDERATION
+  category: engagement
+  severity: medium
+  action_type: OPTIMIZE
+  conditions:
+    - field: video_view_rate
+      operator: lt
+      value: 0.25
+    - field: video_views
+      operator: gte
+      value: 1000
+  recommendation: "Video watch rate 低，前 5 秒加 strong hook，mid-roll 加 CTA，并优化描述文字。"
+  rationale: "视频观看率低影响用户参与。"
+  priority_score: 65
+  tags: ["consideration", "video", "engagement", "optimize"]
+
+- id: consideration_002
+  name: display_ctr_low_update_creative
+  enabled: true
+  level: ad
+  campaign_type: DISPLAY
+  objective: CONSIDERATION
+  category: creative
+  severity: medium
+  action_type: REPLACE_CREATIVE
+  conditions:
+    - field: ctr
+      operator: lt
+      value: 0.005
+    - field: impressions
+      operator: gte
+      value: 10000
+  recommendation: "Display CTR 低，更换素材、突出 social proof、使用 responsive display extension。"
+  rationale: "创意吸引力不足。"
+  priority_score: 60
+  tags: ["consideration", "display", "creative", "optimize"]
+
+# App Promotion 应用推广类规则
+- id: app_001
+  name: install_rate_low_optimize_store
+  enabled: true
+  level: campaign
+  campaign_type: PERFORMANCE_MAX
+  objective: APP_PROMOTION
+  category: conversion
+  severity: medium
+  action_type: OPTIMIZE_STORE
+  conditions:
+    - field: app_installs
+      operator: lt
+      value: 10
+    - field: spend
+      operator: gte
+      value: 100
+    - field: impressions
+      operator: gte
+      value: 5000
+  recommendation: "Install rate 低，优化 Play/App Store 评分、使用 Firebase deep links 与 dynamic ads。"
+  rationale: "应用安装率低需要优化商店页面。"
+  priority_score: 75
+  tags: ["app", "install", "optimize"]
+
+- id: app_002
+  name: cpi_high_pause_optimize
+  enabled: true
+  level: campaign
+  campaign_type: PERFORMANCE_MAX
+  objective: APP_PROMOTION
+  category: cost
+  severity: high
+  action_type: PAUSE
+  conditions:
+    - field: cpa
+      operator: gt
+      value_ref: target_cpa
+      multiplier: 1.3
+    - field: app_installs
+      operator: gte
+      value: 5
+  recommendation: "CPI 高，切换 CPI cap 或 Target CPA install，排除低质量受众。"
+  rationale: "应用安装成本过高。"
+  priority_score: 90
+  tags: ["app", "cpi", "cost", "pause"]
+
+# 通用规则
+- id: general_001
+  name: landing_page_load_slow_fix
+  enabled: true
+  level: campaign
+  category: quality
+  severity: high
+  action_type: FIX_LANDING_PAGE
+  conditions:
+    - field: page_load_time
+      operator: gt
+      value: 3.0
+    - field: landing_page_views
+      operator: gte
+      value: 100
+  recommendation: "Landing page 载入慢，压缩图片、减少 JS、使用合适的 server & CDN，确保 Mobile 优化。"
+  rationale: "页面加载速度影响用户体验和转化率。"
+  priority_score: 95
+  tags: ["landing_page", "performance", "fix"]
+
+- id: general_002
+  name: frequency_too_high_rotate
+  enabled: true
+  level: campaign
+  category: engagement
+  severity: medium
+  action_type: OBSERVE
+  conditions:
+    - field: frequency
+      operator: gt
+      value: 5.0
+    - field: impressions
+      operator: gte
+      value: 10000
+  recommendation: "Frequency 过高，拆分受众/版本, 设置 frequency cap, 分区域投放避免疲劳。"
+  rationale: "过高频次会导致用户疲劳。"
+  priority_score: 70
+  tags: ["frequency", "engagement", "optimize"]
+
+- id: general_003
+  name: data_anomaly_suspected_fix_tracking
+  enabled: true
+  level: campaign
+  category: data
+  severity: high
+  action_type: FIX_TRACKING
+  conditions:
+    - field: is_data_anomaly_suspected
+      operator: eq
+      value: true
+  recommendation: "数据异常怀疑，检查跟踪代码、转化设置和数据收集。"
+  rationale: "数据异常会影响决策准确性。"
+  priority_score: 98
+  tags: ["tracking", "data", "fix"]
+
+- id: general_004
+  name: roas_target_achieved_scale
+  enabled: true
+  level: campaign
+  category: scale
+  severity: low
+  action_type: SCALE
+  conditions:
+    - field: roas
+      operator: gte
+      value_ref: target_roas
+    - field: conversions
+      operator: gte
+      value: 5
+    - field: impression_share
+      operator: lt
+      value: 0.8
+  recommendation: "ROAS 达标且展示份额有空间，建议提升预算、提高出价扩量。"
+  rationale: "高效广告应获得更多预算。"
+  priority_score: 60
+  tags: ["roas", "scale", "budget", "growth"]

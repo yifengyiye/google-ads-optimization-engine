@@ -1,0 +1,29 @@
+[project]
+name = "google-ads-optimization-engine"
+version = "1.0.0"
+description = "Google Ads 广告诊断与优化建议引擎"
+authors = [
+    { name = "Google Ads Agent", email = "agent@example.com" },
+]
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.115.4",
+    "pydantic==2.9.2",
+    "pydantic-settings==2.6.1",
+    "pyyaml==6.0.2",
+    "pandas==2.2.3",
+    "python-multipart==0.0.12",
+    "uvicorn[standard]==0.32.0",
+    "google-ads==23.14.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.black]
+line-length = 88
+target-version = ['py311']
+
+[tool.isort]
+profile = "black"
